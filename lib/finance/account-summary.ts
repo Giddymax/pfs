@@ -14,11 +14,11 @@ export interface AccountSummary {
   // folded into totalRevenue below). This is a P&L/income view — how much
   // the company has earned — not a cash-reconciliation view.
   //
-  // loanInterest specifically: recognized only once a loan is FULLY repaid
-  // (status = 'completed'), not proportionally as each repayment comes in.
-  // compute_collected_loan_interest() (0072_loan_interest_on_completion.sql)
-  // sums total_interest across completed loans only — a loan still being
-  // paid off contributes nothing here yet, even if it's 99% repaid.
+  // loanInterest is recognized as each repayment arrives. It sums the
+  // stored interest_component allocations, so partial repayments contribute
+  // immediately and the loan's total interest is never recognized twice.
+  // See 0090_loan_repayment_principal_interest.sql and
+  // 0091_recognize_interest_per_repayment.sql.
   loanInterest: number;
   commission: number; // savings withdrawals only — susu is commission-exempt
   susuFees: number;    // ACCRUAL basis, for the P&L view — day-31 fee the
@@ -60,14 +60,15 @@ export interface AccountSummary {
   // isn't counted here at all — see Account Balance below for the same
   // consequence carried through to that figure.
   combinedTotal: number;
-  // Every amount deducted from a client's account balance, all time,
-  // excluding reversed txns — not just what the client withdrew themselves.
+  // Every actual company cash outflow, all time, excluding reversed txns.
+  // A linked loan repayment withdrawal lowers the client's Savings balance,
+  // but is an internal transfer into loan recovery, not cash leaving the
+  // business; it is excluded here and counted positively in loanRepayments.
   // recalculate_account()'s own balance formula treats withdrawal principal,
-  // commission, and every type='fee' charge as three independently-
-  // subtracted amounts (balance = dep − wdr − comm − fees), so all of them
-  // are real, separate deductions from the same pool, and belong in this
-  // total together:
-  //   + withdrawal principal (what the client actually walked away with)
+  // commission, and every type='fee' charge as separate account deductions.
+  // Linked loan repayment debits remain visible on the client ledger, but are
+  // internal transfers and are intentionally not company cash outflows:
+  //   + external withdrawal principal (what left the business)
   //   + commission (savings withdrawals) + susuFees (day-31 fee,
   //     early-withdrawal penalty, paid emergency-claim penalties — susu's
   //     equivalent of commission)
@@ -78,10 +79,8 @@ export interface AccountSummary {
   // balance (see cardFees' own comment below), so they're not a
   // "withdrawal" in any sense and stay out of this total.
   totalWithdrawals: number;
-  // The subset of totalWithdrawals that's just the raw withdrawal
-  // principal — what a client actually walked away with in hand, before
-  // any commission/fee is netted out. Exposed separately since
-  // totalWithdrawals itself no longer means "cash paid to clients" alone.
+  // The subset of totalWithdrawals that is raw external withdrawal
+  // principal before fees. Linked loan repayment debits are excluded.
   // This is "Transactional Withdrawals" on the Overview dashboard — the two
   // names refer to the exact same figure.
   withdrawalPrincipal: number;
@@ -123,7 +122,7 @@ export interface AccountSummary {
   // use the accrual-basis susuFees, not this cash-basis figure).
   susuFeesSwept: number;
   // ─────────────────────────────────────────────────────────────────────
-  // Account Balance = Combined Account Total − Total Withdrawals
+  // Account Balance = Combined Account Total − External Withdrawals
   //                    − Loans Disbursed + Loan Repayments
   //
   //   Combined Account Total is now purely gross Total Savings + Total
@@ -143,14 +142,11 @@ export interface AccountSummary {
   //   request: unswept revenue deliberately does NOT count as cash on hand
   //   here — it forces revenue to actually be swept before it "counts."
   //
-  //   Loan Repayments is added back in FULL now (principal + interest
-  //   together, no separate interest subtraction) — unlike Card Fees/
-  //   commission/etc., loan interest was never added anywhere in Combined
-  //   Account Total in the first place, so there's nothing to avoid
-  //   double-counting against. Loans Disbursed/Loan Repayments sit outside
-  //   the accounts ledger entirely (activate_loan()/record_loan_repayment()
-  //   never touch any account balance), so, same as before this change,
-  //   they're netted here directly regardless of what's been swept.
+  //   Loan Repayments are counted positively as cash recovered. A Savings
+  //   debit linked to a loan repayment is excluded from external withdrawals
+  //   because the funds stay in the business; the client balance still falls
+  //   in the account ledger. The gross repayment is added back against prior
+  //   loan disbursement, principal plus interest exactly once.
   //
   //   No separate Expenditures term anymore: every expenditure is now a
   //   real withdrawal from the Consolidated Fund (see totalExpenditures'
@@ -235,7 +231,7 @@ export async function computeAccountSummary(
     // withdrawalPrincipal below.) Filtering in JS after the fetch, the same
     // way the Withdrawals report's cashPaidToClients already does it,
     // avoids the trap entirely.
-    supabase.from("transactions").select("amount, notes").eq("type", "withdrawal").is("reversed_at", null),
+    supabase.from("transactions").select("id, amount, notes").eq("type", "withdrawal").is("reversed_at", null),
     // notes needed so the susu day-31 auto-sweep (0078_susu_fee_as_
     // commission.sql — records its fee here too, as commission, now that
     // it isn't withdrawal principal anymore) can be told apart from a
@@ -256,7 +252,7 @@ export async function computeAccountSummary(
     supabase.rpc("compute_collected_loan_interest"),
     supabase.from("bank_transactions").select("type, amount"),
     supabase.from("loans").select("principal").in("status", ["active", "completed", "defaulted"]),
-    supabase.from("loan_repayments").select("amount"),
+    supabase.from("loan_repayments").select("amount, source_transaction_id, principal_component, interest_component"),
     // Repayment Remaining — see the AccountSummary.repaymentRemaining
     // comment. Only loans still being paid off; 'completed' is excluded
     // (current_balance already 0) and 'pending'/'rejected' never had a
@@ -290,15 +286,22 @@ export async function computeAccountSummary(
 
   const totalSavings = sum(savingsRows, "dep");
   const totalSusu = sum(susuRows, "dep");
-  // Raw withdrawal principal — what clients actually walked away with in
-  // hand, across every savings and susu withdrawal. Kept as its own value
-  // below (not the totalWithdrawals field anymore, see that field's
+  // External withdrawal principal — cash that actually left the business,
+  // across savings and susu withdrawals. Linked loan repayment debits are
+  // excluded because those funds remain with the business as loan recovery.
+  // Kept as its own value below (not the totalWithdrawals field anymore, see that field's
   // comment) since commission/susuFees/etc. need it as a building block.
   // The "swept to company funds" auto-sweep exclusion happens here in JS,
   // not as a query filter — see withdrawalRows' own comment for why.
+  const loanRepaymentTransactionIds = new Set(
+    (repaymentRows ?? [])
+      .map((r: { source_transaction_id: string | null }) => r.source_transaction_id)
+      .filter((id: string | null): id is string => id !== null)
+  );
   const withdrawalPrincipal = round2(
     (withdrawalRows ?? [])
-      .filter((r: { notes: string | null }) => !(r.notes ?? "").toLowerCase().includes("swept to company funds"))
+      .filter((r: { id: string; notes: string | null }) =>
+        !loanRepaymentTransactionIds.has(r.id) && !(r.notes ?? "").toLowerCase().includes("swept to company funds"))
       .reduce((s: number, r: { amount: number }) => s + Number(r.amount ?? 0), 0)
   );
 

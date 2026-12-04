@@ -110,6 +110,8 @@ export interface LoanRepayment {
   id: string;
   loan_id: string;
   amount: number;
+  principal_component: number;
+  interest_component: number;
   payment_date: string;
   method: RepaymentMethod;
   notes: string | null;

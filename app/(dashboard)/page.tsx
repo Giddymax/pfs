@@ -127,6 +127,16 @@ export default async function OverviewPage() {
     client: { full_name: string; photo_url: string | null; client_code: string } | null;
   };
   const latestTxns = (recentTxns ?? []) as TxnRow[];
+  const recentTransactionIds = latestTxns.map((txn) => txn.id);
+  const { data: repaymentTransactions } = recentTransactionIds.length
+    ? await supabase
+        .from("loan_repayments")
+        .select("source_transaction_id, principal_component, interest_component")
+        .in("source_transaction_id", recentTransactionIds)
+    : { data: [] };
+  const repaymentByTransactionId = new Map(
+    (repaymentTransactions ?? []).map((repayment) => [repayment.source_transaction_id, repayment])
+  );
 
   return (
     <div>
@@ -195,7 +205,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Loan Interest"
             value={formatGHS(loanInterest)}
-            hint="Interest actually collected on repayments — counted only once repaid, not at disbursement. Included in Total Revenue"
+            hint="Interest collected with each repayment — increases as installments are paid. Included in Total Revenue"
             tone="sky"
             icon={<Percent size={17} />}
           />
@@ -247,9 +257,9 @@ export default async function OverviewPage() {
         )}
         {kpi.total_withdrawals.visible && (
           <SummaryCard
-            label="Total Debits to Client Balances"
+            label="External Withdrawals and Fees"
             value={formatGHS(totalWithdrawals)}
-            hint={`Revenue Withdrawals ${formatGHS(revenueWithdrawals)} + Transactional Withdrawals ${formatGHS(withdrawalPrincipal)}`}
+            hint={`Revenue Withdrawals ${formatGHS(revenueWithdrawals)} + cash withdrawals ${formatGHS(withdrawalPrincipal)}. Loan repayments are internal recoveries and count positively.`}
             tone="rust"
             icon={<ArrowUpFromLine size={17} />}
           />
@@ -344,13 +354,15 @@ export default async function OverviewPage() {
           <ul className="divide-y divide-[#0033AA]/6">
             {latestTxns.map((txn) => {
               const isDeposit = txn.type === "deposit";
+              const loanRepayment = repaymentByTransactionId.get(txn.id);
+              const isPositiveOverviewFlow = isDeposit || Boolean(loanRepayment);
               const dt = new Date(txn.created_at);
               const dateStr = dt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
               const timeStr = dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
               return (
                 <li key={txn.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isDeposit ? "bg-[#1F6E4A]/10" : "bg-[#B3432B]/10"}`}>
-                    {isDeposit
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${isPositiveOverviewFlow ? "bg-[#1F6E4A]/10" : "bg-[#B3432B]/10"}`}>
+                    {isPositiveOverviewFlow
                       ? <ArrowDownToLine size={14} className="text-[#1F6E4A]" />
                       : <ArrowUpFromLine size={14} className="text-[#B3432B]" />}
                   </span>
@@ -370,9 +382,14 @@ export default async function OverviewPage() {
                     <p className="text-[11.5px] text-[#0A2240]/45 capitalize">{txn.account?.product_type ?? "—"} · {dateStr} · {timeStr}</p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-[14px] font-semibold tabular-nums ${isDeposit ? "text-[#1F6E4A]" : "text-[#B3432B]"}`}>
-                      {isDeposit ? "+" : "−"}{formatGHS(txn.amount)}
+                    <p className={`text-[14px] font-semibold tabular-nums ${isPositiveOverviewFlow ? "text-[#1F6E4A]" : "text-[#B3432B]"}`}>
+                      {isPositiveOverviewFlow ? "+" : "−"}{formatGHS(txn.amount)}
                     </p>
+                    {loanRepayment && (
+                      <p className="text-[11px] text-[#0A2240]/50">
+                        ({formatGHS(Number(loanRepayment.principal_component))} principal + {formatGHS(Number(loanRepayment.interest_component))} interest)
+                      </p>
+                    )}
                     {txn.fee > 0 && (
                       <p className="text-[11px] text-[#0A2240]/40">fee {formatGHS(txn.fee)}</p>
                     )}

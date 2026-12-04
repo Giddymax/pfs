@@ -276,7 +276,9 @@ export default async function LoanDetailPage({
                 {allRepayments.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4">
                     <div className="min-w-0">
-                      <p className="text-[14px] font-medium text-[#0A2240]">{formatGHS(r.amount)}</p>
+                      <p className="text-[14px] font-medium text-[#0A2240]">
+                        {formatGHS(r.amount)} ({formatGHS(r.principal_component)} principal + {formatGHS(r.interest_component)} interest)
+                      </p>
                       <p className="text-[12px] text-[#0A2240]/45">
                         {formatDate(r.payment_date)}
                         {r.recorder?.full_name ? ` · by ${r.recorder.full_name}` : ""}
