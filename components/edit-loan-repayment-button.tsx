@@ -122,28 +122,32 @@ export function EditLoanRepaymentButton({
                 />
               </label>
 
-              <label className="block">
-                <span className="mb-1.5 block text-[12.5px] font-medium text-[#0033AA]/75">Method</span>
-                <select
-                  value={methodVal}
-                  onChange={(e) => setMethodVal(e.target.value as RepaymentMethod)}
-                  className="w-full rounded-md border border-[#0033AA]/15 bg-white px-3.5 py-2.5 text-[14px] outline-none transition-colors focus:border-[#0062E1]"
-                >
-                  {METHODS.map((m) => (
-                    <option key={m.value} value={m.value}>{m.label}</option>
-                  ))}
-                </select>
-              </label>
+              {method !== "account_deduction" && (
+                <>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[12.5px] font-medium text-[#0033AA]/75">Method</span>
+                    <select
+                      value={methodVal}
+                      onChange={(e) => setMethodVal(e.target.value as RepaymentMethod)}
+                      className="w-full rounded-md border border-[#0033AA]/15 bg-white px-3.5 py-2.5 text-[14px] outline-none transition-colors focus:border-[#0062E1]"
+                    >
+                      {METHODS.filter((m) => m.value !== "account_deduction").map((m) => (
+                        <option key={m.value} value={m.value}>{m.label}</option>
+                      ))}
+                    </select>
+                  </label>
 
-              <label className="block">
-                <span className="mb-1.5 block text-[12.5px] font-medium text-[#0033AA]/75">Notes (optional)</span>
-                <input
-                  type="text"
-                  value={notesVal}
-                  onChange={(e) => setNotesVal(e.target.value)}
-                  className="w-full rounded-md border border-[#0033AA]/15 bg-white px-3.5 py-2.5 text-[14px] outline-none transition-colors focus:border-[#0062E1]"
-                />
-              </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[12.5px] font-medium text-[#0033AA]/75">Notes (optional)</span>
+                    <input
+                      type="text"
+                      value={notesVal}
+                      onChange={(e) => setNotesVal(e.target.value)}
+                      className="w-full rounded-md border border-[#0033AA]/15 bg-white px-3.5 py-2.5 text-[14px] outline-none transition-colors focus:border-[#0062E1]"
+                    />
+                  </label>
+                </>
+              )}
 
               <div className="flex justify-end gap-2.5 pt-1">
                 <button type="button" onClick={handleClose} className="rounded-md px-4 py-2 text-[13px] font-medium text-[#0A2240]/55 hover:text-[#0A2240]">

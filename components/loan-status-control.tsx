@@ -105,7 +105,7 @@ export function LoanStatusControl({
 
               {accounts.length === 0 ? (
                 <p className="text-[13px] text-[#0A2240]/60">
-                  This client has no active savings or susu account — one is required to enroll the loan in monthly auto-deduction before it can be activated.
+                  This client has no active Savings account — one is required for scheduled loan repayments before this loan can be activated.
                 </p>
               ) : (
                 <>

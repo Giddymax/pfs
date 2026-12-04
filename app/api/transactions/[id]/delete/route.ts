@@ -22,6 +22,15 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const admin = createAdminClient();
 
+  const { data: linkedLoanRepayment } = await admin
+    .from("loan_repayments")
+    .select("id")
+    .eq("source_transaction_id", txnId)
+    .maybeSingle<{ id: string }>();
+  if (linkedLoanRepayment) {
+    return NextResponse.json({ error: "Delete this withdrawal from the loan repayment record so both ledgers stay in sync" }, { status: 409 });
+  }
+
   const { data: txn } = await admin
     .from("transactions")
     .select("id, account_id")

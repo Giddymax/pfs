@@ -13,12 +13,10 @@ interface ProcessedRepayment {
   new_status: string;
 }
 
-// Admin-triggered batch: deducts every currently-due monthly loan
-// repayment from its pinned repayment account (or whatever's available,
-// carrying the shortfall forward as arrears). See
-// process_due_loan_repayments() (0073_loan_repayment_automation.sql) —
-// every deduction it makes goes through the same record_withdrawal()/
-// record_loan_repayment() RPCs a manually-recorded one does.
+// Admin-triggered batch: deducts each currently-due monthly repayment from
+// its pinned Savings account (or whatever is available, carrying any
+// shortfall forward as arrears). The database records the withdrawal and
+// loan repayment atomically with schedule-specific notes.
 export async function POST() {
   const supabase = await createClient();
 

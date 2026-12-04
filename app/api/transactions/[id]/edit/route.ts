@@ -17,6 +17,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: "Only an admin can edit a transaction" }, { status: 403 });
   }
 
+  const admin = createAdminClient();
+  const { data: linkedRepayment } = await admin
+    .from("loan_repayments")
+    .select("id")
+    .eq("source_transaction_id", id)
+    .maybeSingle<{ id: string }>();
+  if (linkedRepayment) {
+    return NextResponse.json({ error: "Edit this withdrawal from the loan repayment record so both ledgers stay in sync" }, { status: 409 });
+  }
+
   const body = await request.json().catch(() => null);
   const newAmount = Number(body?.amount);
   if (!Number.isFinite(newAmount) || newAmount <= 0) {
@@ -34,7 +44,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Sync linked susu_payment amount and recalculate cycle total
-  const admin = createAdminClient();
   const { data: linkedPayment } = await admin
     .from("susu_payments")
     .select("id, cycle_id")

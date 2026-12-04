@@ -31,6 +31,18 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
   // Find linked susu_payment before the reversal so we can clean it up
   const admin = createAdminClient();
+  const { data: linkedLoanRepayment } = await admin
+    .from("loan_repayments")
+    .select("id")
+    .eq("source_transaction_id", id)
+    .maybeSingle<{ id: string }>();
+  if (linkedLoanRepayment) {
+    return NextResponse.json(
+      { error: "Delete this transaction through its loan repayment record so the loan balance stays accurate" },
+      { status: 400 },
+    );
+  }
+
   const { data: linkedPayment } = await admin
     .from("susu_payments")
     .select("id, cycle_id")

@@ -47,7 +47,7 @@ export function SetRepaymentAccountControl({
   if (accounts.length === 0) {
     return (
       <div className="rounded-md border border-[#B58A2A]/25 bg-[#B58A2A]/[0.07] px-3.5 py-3 text-[12.5px] text-[#8A6A1F]">
-        This loan isn&apos;t enrolled in monthly auto-deduction — the client has no active savings or susu account to deduct from.
+      This loan needs an active Savings account before repayments can be deducted.
       </div>
     );
   }
@@ -57,7 +57,7 @@ export function SetRepaymentAccountControl({
       <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#0033AA]/70">
         <Landmark size={13} /> Set up auto-deduction
       </p>
-      <p className="mb-2.5 text-[12px] text-[#0A2240]/55">This loan isn&apos;t enrolled yet — pick the account monthly installments will be deducted from.</p>
+      <p className="mb-2.5 text-[12px] text-[#0A2240]/55">Pick the client&apos;s active Savings account for loan repayments.</p>
       {error && <p className="mb-2 text-[11.5px] text-[#963522]">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <select

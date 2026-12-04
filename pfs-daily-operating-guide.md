@@ -82,8 +82,10 @@ You don't need to memorize formulas — just know what each number is *for*, in 
 
 ## 7. Loans — quick routine
 
-- When you activate a loan, the processing fee is taken automatically from the client's savings/susu balance — make sure they have enough in that account first, or activation will fail (which is the system protecting you from disbursing a fee-free loan by accident).
-- Interest only counts as *earned revenue* once it's actually been repaid — not the moment the loan is issued. So a big new loan won't inflate your revenue number; only the repayments will, gradually.
+- When you activate a loan, choose an active client Savings account for monthly repayments. A processing fee, if set, is deducted separately from the oldest active Savings or Daily Susu account with enough balance; if none can cover it, activation fails.
+- Recording a loan repayment now withdraws the amount from the loan's active Savings repayment account and records the repayment in one operation. The withdrawal note is generated as `Loan repayment for schedule due YYYY-MM-DD - LN-code`; it cannot be edited separately from the repayment.
+- Interest counts as *earned revenue* only when the loan is fully repaid, not when it is issued or partially repaid. Repayment cash is counted as it is received.
+- The monthly due-repayment batch is run by an admin; it is not a background schedule. If the Savings account cannot cover the installment, the available amount is collected and the shortfall carries forward as arrears.
 - **There's no automatic "at-risk loan" warning yet** — this is the one area where you personally need to stay on top of it (§3, monthly overdue check). Consider keeping a simple paper or spreadsheet list of loans more than 30/60/90 days overdue until this is automated.
 
 ---

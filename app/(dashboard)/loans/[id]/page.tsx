@@ -62,7 +62,7 @@ export default async function LoanDetailPage({
       .select("id, account_number, product_type, balance")
       .eq("client_id", loan.client_id)
       .eq("status", "active")
-      .in("product_type", ["savings", "susu"])
+      .eq("product_type", "savings")
       .order("created_at", { ascending: true })
       .returns<Pick<Account, "id" | "account_number" | "product_type" | "balance">[]>();
     clientAccounts = accounts ?? [];
@@ -77,7 +77,15 @@ export default async function LoanDetailPage({
         description={`Issued to ${loan.client.full_name} on ${formatDate(loan.disbursement_date)}`}
         action={
           <div className="flex flex-wrap items-center gap-2.5">
-            <RecordRepaymentForm loanId={loan.id} suggestedAmount={Number(loan.monthly_installment)} currentBalance={Number(loan.current_balance)} />
+            {isAdmin && loan.status === "active" && (
+              <RecordRepaymentForm
+                loanId={loan.id}
+                suggestedAmount={Math.min(Number(loan.monthly_installment) + Number(loan.arrears ?? 0), Number(loan.current_balance))}
+                currentBalance={Number(loan.current_balance)}
+                repaymentAccountNumber={loan.repayment_account?.product_type === "savings" ? loan.repayment_account.account_number : null}
+                scheduleDueDate={loan.next_due_date}
+              />
+            )}
             {isAdmin && (
               <ConfirmDeleteButton
                 table="loans"
