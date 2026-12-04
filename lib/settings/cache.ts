@@ -21,7 +21,7 @@ const DEFAULTS: Settings = {
   sms_monthly_fee: 2,
   // Overview on request: Total Clients, Combined Account Total, Total
   // Revenue, Total Withdrawals, Transactional Withdrawals, Revenue
-  // Withdrawals, Loan Principal Outstanding, Loan Repayments, Repayment Remaining,
+  // Withdrawals, Loans Disbursed, Loan Repayments, Repayment Remaining,
   // Loan Interest, Account Balance. Every other KPI stays fully computed
   // for other pages — only its Overview visibility is off, so it can be
   // turned back on here without touching any calculation. Net Revenue

@@ -44,7 +44,7 @@ export default async function OverviewPage() {
   const settings = await getSettings();
   // Overview on request: Total Clients, Combined Account Total, Total
   // Revenue, Total Withdrawals, Transactional Withdrawals, Revenue
-  // Withdrawals, Loan Principal Outstanding, Loan Repayments, Repayment Remaining,
+  // Withdrawals, Loans Disbursed, Loan Repayments, Repayment Remaining,
   // Loan Interest, Account Balance. Every other KPI stays fully computed —
   // other pages still depend on the same shared summary — only its
   // Overview visibility is switched off, so it can be turned back on here
@@ -284,9 +284,9 @@ export default async function OverviewPage() {
         )}
         {kpi.loans_disbursed.visible && (
           <SummaryCard
-            label="Loan Principal Outstanding"
+            label="Loans Disbursed"
             value={formatGHS(loansDisbursed)}
-            hint="Total principal disbursed minus principal repaid across all loans"
+            hint="Gross principal originally disbursed across active/completed/defaulted loans"
             tone="cyan"
             icon={<HandCoins size={17} />}
           />
@@ -295,7 +295,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Repayment Made"
             value={formatGHS(loanRepayments)}
-            hint="Total installments collected. Principal reduces outstanding principal; collected interest increases revenue and Account Balance."
+            hint="Total installments collected — principal plus interest. Added back to Account Balance against Loans Disbursed."
             tone="lightgreen"
             icon={<ArrowDownLeft size={17} />}
           />
@@ -313,7 +313,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Account Balance"
             value={formatGHS(accountBalance)}
-            hint={`Combined Account Total ${formatGHS(combinedTotal)} − External Withdrawals and Fees ${formatGHS(totalWithdrawals)} − Outstanding Loan Principal ${formatGHS(loansDisbursed)} + Collected Loan Interest ${formatGHS(loanInterest)}`}
+            hint={`Combined Account Total ${formatGHS(combinedTotal)} − External Withdrawals and Fees ${formatGHS(totalWithdrawals)} − Loans Disbursed ${formatGHS(loansDisbursed)} + Repayments Made ${formatGHS(loanRepayments)}`}
             tone="purple"
             icon={<Wallet size={17} />}
           />
