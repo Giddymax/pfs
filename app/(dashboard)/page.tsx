@@ -44,7 +44,7 @@ export default async function OverviewPage() {
   const settings = await getSettings();
   // Overview on request: Total Clients, Combined Account Total, Total
   // Revenue, Total Withdrawals, Transactional Withdrawals, Revenue
-  // Withdrawals, Loans Disbursed, Loan Repayments, Repayment Remaining,
+  // Withdrawals, Loan Principal Outstanding, Loan Repayments, Repayment Remaining,
   // Loan Interest, Account Balance. Every other KPI stays fully computed —
   // other pages still depend on the same shared summary — only its
   // Overview visibility is switched off, so it can be turned back on here
@@ -214,7 +214,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Withdrawal Commission"
             value={formatGHS(commission)}
-            hint="Charged on savings withdrawals only — susu is commission-exempt. Included in Total Revenue and Total Debits to Client Balances"
+            hint="Charged on savings withdrawals only — susu is commission-exempt. Included in Total Revenue and External Withdrawals and Fees"
             tone="indigo"
             icon={<BadgePercent size={17} />}
           />
@@ -223,7 +223,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Susu Fees"
             value={formatGHS(susuFees)}
-            hint="Day-31 completion fee plus early-withdrawal and emergency-claim penalties. Included in Total Revenue and Total Debits to Client Balances"
+            hint="Day-31 completion fee plus early-withdrawal and emergency-claim penalties. Included in Total Revenue and External Withdrawals and Fees"
             tone="lime"
             icon={<Coins size={17} />}
           />
@@ -232,7 +232,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="SMS Fees"
             value={formatGHS(totalSmsFees)}
-            hint="Monthly SMS charges deducted from client balances. Included in Total Debits to Client Balances"
+            hint="Monthly SMS charges deducted from client balances. Included in External Withdrawals and Fees"
             tone="fuchsia"
             icon={<MessageSquare size={17} />}
           />
@@ -241,7 +241,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Processing Fees"
             value={formatGHS(processingFees)}
-            hint="Charged when a loan is activated, deducted from the client's balance. Included in Total Revenue and Total Debits to Client Balances"
+            hint="Charged when a loan is activated, deducted from the client's balance. Included in Total Revenue and External Withdrawals and Fees"
             tone="slate"
             icon={<FileText size={17} />}
           />
@@ -284,9 +284,9 @@ export default async function OverviewPage() {
         )}
         {kpi.loans_disbursed.visible && (
           <SummaryCard
-            label="Loans Disbursed"
+            label="Loan Principal Outstanding"
             value={formatGHS(loansDisbursed)}
-            hint="Principal currently out on active/completed/defaulted loans — subtracted from Account Balance"
+            hint="Total principal disbursed minus principal repaid across all loans"
             tone="cyan"
             icon={<HandCoins size={17} />}
           />
@@ -295,7 +295,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Repayment Made"
             value={formatGHS(loanRepayments)}
-            hint="Cash actually received back — principal plus interest combined. Added back into Account Balance against Loans Disbursed"
+            hint="Total installments collected. Principal reduces outstanding principal; collected interest increases revenue and Account Balance."
             tone="lightgreen"
             icon={<ArrowDownLeft size={17} />}
           />
@@ -313,7 +313,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Account Balance"
             value={formatGHS(accountBalance)}
-            hint={`Combined Account Total ${formatGHS(combinedTotal)} − Total Debits to Client Balances ${formatGHS(totalWithdrawals)} (net of loans; expenditures are Consolidated Fund withdrawals, already included)`}
+            hint={`Combined Account Total ${formatGHS(combinedTotal)} − External Withdrawals and Fees ${formatGHS(totalWithdrawals)} − Outstanding Loan Principal ${formatGHS(loansDisbursed)} + Collected Loan Interest ${formatGHS(loanInterest)}`}
             tone="purple"
             icon={<Wallet size={17} />}
           />
