@@ -63,8 +63,8 @@ export default async function LoansPage({
       .lt("due_date", today)
       .order("due_date", { ascending: true })
       .returns<(Loan & { client: Pick<Client, "full_name" | "phone" | "client_code"> | null })[]>(),
-    supabase.from("loans").select("client_id, principal, current_balance, status")
-      .returns<{ client_id: string; principal: number; current_balance: number | null; status: string }[]>(),
+    supabase.from("loans").select("client_id, principal, total_interest, current_balance, status")
+      .returns<{ client_id: string; principal: number; total_interest: number; current_balance: number | null; status: string }[]>(),
     supabase.from("loan_repayments").select("principal_component, interest_component")
       .returns<{ principal_component: number; interest_component: number }[]>(),
     getSettings(),
@@ -81,6 +81,10 @@ export default async function LoansPage({
     .filter((r) => ["active", "completed", "defaulted"].includes(r.status))
     .reduce((s, r) => s + Number(r.principal ?? 0), 0));
   const principalRemaining = round2(Math.max(0, principalDisbursed - principalPaid));
+  const interestContracted = round2(allLoans
+    .filter((r) => ["active", "completed", "defaulted"].includes(r.status))
+    .reduce((s, r) => s + Number(r.total_interest ?? 0), 0));
+  const interestRemaining = round2(Math.max(0, interestContracted - interestAccrued));
   const totalOutstanding = round2(allLoans.filter((r) => r.status === "active").reduce((s, r) => s + Number(r.current_balance ?? 0), 0));
   const activeCount      = allLoans.filter((r) => r.status === "active").length;
   const completedCount   = allLoans.filter((r) => r.status === "completed").length;
@@ -161,6 +165,7 @@ export default async function LoansPage({
         <StatCard size="sm" label="Principal paid"       value={formatGHS(principalPaid)}    icon={<CheckCircle size={16} />} />
         <StatCard size="sm" label="Principal remaining" value={formatGHS(principalRemaining)} icon={<Wallet size={16} />} />
         <StatCard size="sm" label="Interest accrued"    value={formatGHS(interestAccrued)} icon={<Percent size={16} />} />
+        <StatCard size="sm" label="Interest remaining"  value={formatGHS(interestRemaining)} icon={<Percent size={16} />} />
         <StatCard size="sm" label="Outstanding balance" value={formatGHS(totalOutstanding)} icon={<Wallet size={16} />} />
         <StatCard size="sm" label="Active loans"        value={String(activeCount)}         icon={<Banknote size={16} />} />
         <StatCard size="sm" label="Completed"           value={String(completedCount)}      icon={<CheckCircle size={16} />} />
