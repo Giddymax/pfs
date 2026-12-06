@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Plus, Search, AlertTriangle, Phone, Users, Banknote, Wallet, CheckCircle, XCircle } from "lucide-react";
+import { Plus, Search, AlertTriangle, Phone, Users, Banknote, Wallet, CheckCircle, XCircle, Percent } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader, LoanStatusBadge, EmptyState, Card, StatCard } from "@/components/ui";
 import { TableFilter, type FilterOption } from "@/components/table-filter";
@@ -55,7 +55,7 @@ export default async function LoansPage({
 
   // Fetch overdue active loans for the at-risk banner (always, regardless of filter)
   const today = new Date().toISOString().slice(0, 10);
-  const [{ data: overdueLoans }, { data: allClientIds }, settings] = await Promise.all([
+  const [{ data: overdueLoans }, { data: allClientIds }, { data: allRepayments }, settings] = await Promise.all([
     supabase
       .from("loans")
       .select("*, client:clients(full_name, phone, client_code)")
@@ -65,6 +65,8 @@ export default async function LoansPage({
       .returns<(Loan & { client: Pick<Client, "full_name" | "phone" | "client_code"> | null })[]>(),
     supabase.from("loans").select("client_id, principal, current_balance, status")
       .returns<{ client_id: string; principal: number; current_balance: number | null; status: string }[]>(),
+    supabase.from("loan_repayments").select("principal_component, interest_component")
+      .returns<{ principal_component: number; interest_component: number }[]>(),
     getSettings(),
   ]);
 
@@ -73,6 +75,8 @@ export default async function LoansPage({
   const allLoans = allClientIds ?? [];
   const clientCount      = new Set(allLoans.map((r) => r.client_id)).size;
   const totalPrincipal   = round2(allLoans.reduce((s, r) => s + Number(r.principal ?? 0), 0));
+  const principalPaid    = round2((allRepayments ?? []).reduce((s, r) => s + Number(r.principal_component ?? 0), 0));
+  const interestAccrued  = round2((allRepayments ?? []).reduce((s, r) => s + Number(r.interest_component ?? 0), 0));
   const totalOutstanding = round2(allLoans.filter((r) => r.status === "active").reduce((s, r) => s + Number(r.current_balance ?? 0), 0));
   const activeCount      = allLoans.filter((r) => r.status === "active").length;
   const completedCount   = allLoans.filter((r) => r.status === "completed").length;
@@ -147,9 +151,11 @@ export default async function LoansPage({
       />
 
       {/* KPI */}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-6">
+      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-8">
         <StatCard size="sm" label="Total clients"       value={String(clientCount)}         icon={<Users size={16} />} />
         <StatCard size="sm" label="Total principal"     value={formatGHS(totalPrincipal)}   icon={<Banknote size={16} />} />
+        <StatCard size="sm" label="Principal paid"       value={formatGHS(principalPaid)}    icon={<CheckCircle size={16} />} />
+        <StatCard size="sm" label="Interest accrued"    value={formatGHS(interestAccrued)} icon={<Percent size={16} />} />
         <StatCard size="sm" label="Outstanding balance" value={formatGHS(totalOutstanding)} icon={<Wallet size={16} />} />
         <StatCard size="sm" label="Active loans"        value={String(activeCount)}         icon={<Banknote size={16} />} />
         <StatCard size="sm" label="Completed"           value={String(completedCount)}      icon={<CheckCircle size={16} />} />
