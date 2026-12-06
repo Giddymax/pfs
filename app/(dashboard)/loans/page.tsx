@@ -129,6 +129,7 @@ export default async function LoansPage({
           <div className="flex flex-wrap items-center gap-2">
             <ExportCsvButton endpoint="/api/export/loans" filename="loans.csv" label="Export CSV" />
             <ExportCsvButton endpoint="/api/loans/export" filename="loans.xlsx" label="Export Excel" />
+            <ExportCsvButton endpoint="/api/loans/repayments/export" filename={`loan-repayments-${today}.xlsx`} label="Export Repayments Excel" />
             <PrintLoanListButton
               // eslint-disable-next-line @typescript-eslint/no-explicit-any
               loans={(loans ?? []) as any[]}
