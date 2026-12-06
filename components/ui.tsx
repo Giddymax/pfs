@@ -44,6 +44,17 @@ export function PageHeader({
   );
 }
 
+const STAT_CARD_TONES = {
+  blue: { card: "border-[#0033AA]/15 bg-[#0033AA]/[0.035]", accent: "text-[#0033AA]" },
+  teal: { card: "border-[#0F766E]/20 bg-[#0F766E]/[0.045]", accent: "text-[#0F766E]" },
+  green: { card: "border-[#1F6E4A]/20 bg-[#1F6E4A]/[0.045]", accent: "text-[#1F6E4A]" },
+  amber: { card: "border-[#B7791F]/20 bg-[#B7791F]/[0.05]", accent: "text-[#9A6700]" },
+  violet: { card: "border-[#7047A3]/20 bg-[#7047A3]/[0.045]", accent: "text-[#7047A3]" },
+  cyan: { card: "border-[#087E9B]/20 bg-[#087E9B]/[0.045]", accent: "text-[#087E9B]" },
+  rose: { card: "border-[#B3435A]/20 bg-[#B3435A]/[0.045]", accent: "text-[#A5364C]" },
+  slate: { card: "border-[#475569]/20 bg-[#475569]/[0.045]", accent: "text-[#475569]" },
+} as const;
+
 export function StatCard({
   label,
   value,
@@ -51,32 +62,36 @@ export function StatCard({
   icon,
   highlight = false,
   size = "md",
+  tone,
 }: {
   label: string;
   value: string;
   hint?: string;
   icon?: React.ReactNode;
   highlight?: boolean;
+    tone?: keyof typeof STAT_CARD_TONES;
   /** "sm" is a compact variant for pages with many cards in a row — everything else defaults to "md" (unchanged). */
   size?: "md" | "sm";
 }) {
   const sm = size === "sm";
+    const cardTone = tone ? STAT_CARD_TONES[tone] : null;
+    const accentColor = cardTone?.accent ?? (highlight ? "text-[#1F6E4A]" : "text-[#0033AA]");
   return (
     <div className={clsx(
       "min-w-0 rounded-xl border shadow-sm",
       sm ? "px-3.5 py-3" : "px-5 py-4",
-      highlight ? "border-[#1F6E4A]/25 bg-[#1F6E4A]/[0.04]" : "border-[#0033AA]/8 bg-white"
+        cardTone?.card ?? (highlight ? "border-[#1F6E4A]/25 bg-[#1F6E4A]/[0.04]" : "border-[#0033AA]/8 bg-white")
     )}>
       <div className={clsx("flex items-center justify-between gap-2", sm ? "mb-1.5" : "mb-3")}>
         <p className={clsx("font-medium uppercase tracking-[0.12em] text-[#0A2240]/45", sm ? "text-[10.5px]" : "text-[12px]")}>{label}</p>
         {icon && (
-          <span className={clsx("shrink-0", highlight ? "text-[#1F6E4A]" : "text-[#0062E1]")}>{icon}</span>
+            <span className={clsx("shrink-0", cardTone?.accent ?? (highlight ? "text-[#1F6E4A]" : "text-[#0062E1]") )}>{icon}</span>
         )}
       </div>
       <p className={clsx(
         "break-words font-semibold tracking-tight",
         sm ? "text-[1rem] sm:text-[1.2rem]" : "text-[1.25rem] sm:text-[1.6rem]",
-        highlight ? "text-[#1F6E4A]" : "text-[#0033AA]"
+          accentColor
       )}>{value}</p>
       {hint && <p className={clsx("text-[#0A2240]/45", sm ? "mt-0.5 text-[10.5px]" : "mt-1 text-[12px]")}>{hint}</p>}
     </div>

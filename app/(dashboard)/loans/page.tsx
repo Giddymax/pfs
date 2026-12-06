@@ -160,16 +160,16 @@ export default async function LoansPage({
 
       {/* KPI */}
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        <StatCard size="sm" label="Total clients"       value={String(clientCount)}         icon={<Users size={16} />} />
-        <StatCard size="sm" label="Total principal"     value={formatGHS(totalPrincipal)}   icon={<Banknote size={16} />} />
-        <StatCard size="sm" label="Principal paid"       value={formatGHS(principalPaid)}    icon={<CheckCircle size={16} />} />
-        <StatCard size="sm" label="Principal remaining" value={formatGHS(principalRemaining)} icon={<Wallet size={16} />} />
-        <StatCard size="sm" label="Interest accrued"    value={formatGHS(interestAccrued)} icon={<Percent size={16} />} />
-        <StatCard size="sm" label="Interest remaining"  value={formatGHS(interestRemaining)} icon={<Percent size={16} />} />
-        <StatCard size="sm" label="Outstanding balance" value={formatGHS(totalOutstanding)} icon={<Wallet size={16} />} />
-        <StatCard size="sm" label="Active loans"        value={String(activeCount)}         icon={<Banknote size={16} />} />
-        <StatCard size="sm" label="Completed"           value={String(completedCount)}      icon={<CheckCircle size={16} />} />
-        <StatCard size="sm" label="Defaulted"           value={String(defaultedCount)}      icon={<XCircle size={16} />} />
+        <StatCard size="sm" tone="blue"   label="Total clients"       value={String(clientCount)}          icon={<Users size={16} />} />
+        <StatCard size="sm" tone="teal"   label="Total principal"     value={formatGHS(totalPrincipal)}    icon={<Banknote size={16} />} />
+        <StatCard size="sm" tone="green"  label="Principal paid"      value={formatGHS(principalPaid)}     icon={<CheckCircle size={16} />} />
+        <StatCard size="sm" tone="cyan"   label="Principal remaining" value={formatGHS(principalRemaining)} icon={<Wallet size={16} />} />
+        <StatCard size="sm" tone="violet" label="Interest accrued"    value={formatGHS(interestAccrued)}   icon={<Percent size={16} />} />
+        <StatCard size="sm" tone="amber"  label="Interest remaining"  value={formatGHS(interestRemaining)}  icon={<Percent size={16} />} />
+        <StatCard size="sm" tone="slate"  label="Outstanding balance" value={formatGHS(totalOutstanding)}  icon={<Wallet size={16} />} />
+        <StatCard size="sm" tone="blue"   label="Active loans"        value={String(activeCount)}          icon={<Banknote size={16} />} />
+        <StatCard size="sm" tone="green"  label="Completed"           value={String(completedCount)}       icon={<CheckCircle size={16} />} />
+        <StatCard size="sm" tone="rose"   label="Defaulted"           value={String(defaultedCount)}       icon={<XCircle size={16} />} />
       </div>
 
       {/* ── Overdue / At-Risk Banner ── */}
