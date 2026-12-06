@@ -77,6 +77,10 @@ export default async function LoansPage({
   const totalPrincipal   = round2(allLoans.reduce((s, r) => s + Number(r.principal ?? 0), 0));
   const principalPaid    = round2((allRepayments ?? []).reduce((s, r) => s + Number(r.principal_component ?? 0), 0));
   const interestAccrued  = round2((allRepayments ?? []).reduce((s, r) => s + Number(r.interest_component ?? 0), 0));
+  const principalDisbursed = round2(allLoans
+    .filter((r) => ["active", "completed", "defaulted"].includes(r.status))
+    .reduce((s, r) => s + Number(r.principal ?? 0), 0));
+  const principalRemaining = round2(Math.max(0, principalDisbursed - principalPaid));
   const totalOutstanding = round2(allLoans.filter((r) => r.status === "active").reduce((s, r) => s + Number(r.current_balance ?? 0), 0));
   const activeCount      = allLoans.filter((r) => r.status === "active").length;
   const completedCount   = allLoans.filter((r) => r.status === "completed").length;
@@ -151,10 +155,11 @@ export default async function LoansPage({
       />
 
       {/* KPI */}
-      <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-8">
+      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         <StatCard size="sm" label="Total clients"       value={String(clientCount)}         icon={<Users size={16} />} />
         <StatCard size="sm" label="Total principal"     value={formatGHS(totalPrincipal)}   icon={<Banknote size={16} />} />
         <StatCard size="sm" label="Principal paid"       value={formatGHS(principalPaid)}    icon={<CheckCircle size={16} />} />
+        <StatCard size="sm" label="Principal remaining" value={formatGHS(principalRemaining)} icon={<Wallet size={16} />} />
         <StatCard size="sm" label="Interest accrued"    value={formatGHS(interestAccrued)} icon={<Percent size={16} />} />
         <StatCard size="sm" label="Outstanding balance" value={formatGHS(totalOutstanding)} icon={<Wallet size={16} />} />
         <StatCard size="sm" label="Active loans"        value={String(activeCount)}         icon={<Banknote size={16} />} />
