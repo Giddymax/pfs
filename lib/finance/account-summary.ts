@@ -95,13 +95,9 @@ export interface AccountSummary {
   // principal repaid and is added back separately in Account Balance.
   loansDisbursed: number;
   loanPrincipalRepayments: number;
-  // Sum of `current_balance` (principal + interest still owed, per
-  // record_loan_repayment()'s own running balance — see 0007_loan_rpcs.sql)
-  // across every loan that's been disbursed but hasn't finished repaying:
-  // status 'active' or 'defaulted'. Excludes 'completed' (current_balance is
-  // already 0 there) and 'pending'/'rejected' (current_balance is never set
-  // — nothing's been disbursed yet). Not an input to accountBalance — purely
-  // a reporting figure ("Repayment Remaining" on the Overview dashboard).
+  // Remaining principal only for active/defaulted loans: activated principal
+  // less the principal components already repaid. Interest is excluded.
+  // Not an input to accountBalance — purely a reporting figure for Overview.
   repaymentRemaining: number;
   // Lifetime sum of the expenditures table. Every expenditure is now a
   // real withdrawal from the PFS Consolidated Fund
@@ -248,12 +244,10 @@ export async function computeAccountSummary(
     supabase.rpc("compute_collected_loan_interest"),
     supabase.from("bank_transactions").select("type, amount"),
     supabase.from("loans").select("principal").in("status", ["active", "completed", "defaulted"]),
-    supabase.from("loan_repayments").select("amount, source_transaction_id, principal_component, interest_component"),
-    // Repayment Remaining — see the AccountSummary.repaymentRemaining
-    // comment. Only loans still being paid off; 'completed' is excluded
-    // (current_balance already 0) and 'pending'/'rejected' never had a
-    // current_balance seeded.
-    supabase.from("loans").select("current_balance").in("status", ["active", "defaulted"]),
+    supabase.from("loan_repayments").select("loan_id, amount, source_transaction_id, principal_component, interest_component"),
+    // Principal remaining — only active/defaulted loans; completed loans and
+    // pending/rejected applications are excluded.
+    supabase.from("loans").select("id, principal").in("status", ["active", "defaulted"]),
     supabase.from("expenditures").select("amount"),
     // Emergency susu claims paid via pay_susu_claim — the penalty swept into
     // company funds at payout time (0059_susu_fee_sweep.sql). Normal-claim
@@ -373,7 +367,14 @@ export async function computeAccountSummary(
 
   const loansDisbursed = sum(loanPrincipalRows, "principal");
   const loanPrincipalRepayments = sum(repaymentRows, "principal_component");
-  const repaymentRemaining = sum(outstandingLoanRows, "current_balance");
+  const outstandingLoanIds = new Set((outstandingLoanRows ?? []).map((loan: { id: string }) => loan.id));
+  const outstandingPrincipal = sum(outstandingLoanRows, "principal");
+  const principalPaidOnOutstandingLoans = round2(
+    (repaymentRows ?? [])
+      .filter((repayment: { loan_id: string }) => outstandingLoanIds.has(repayment.loan_id))
+      .reduce((total: number, repayment: { principal_component: number }) => total + Number(repayment.principal_component ?? 0), 0)
+  );
+  const repaymentRemaining = round2(Math.max(0, outstandingPrincipal - principalPaidOnOutstandingLoans));
   // Exposed for reporting; NOT an input to accountBalance below — every
   // expenditure is now a real withdrawal from the PFS Consolidated Fund
   // (0074_consolidated_fund_finance_link.sql), already counted once via

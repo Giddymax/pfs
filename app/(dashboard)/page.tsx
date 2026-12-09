@@ -302,9 +302,9 @@ export default async function OverviewPage() {
         )}
         {kpi.repayment_remaining.visible && (
           <SummaryCard
-            label="Repayment Remaining"
+            label="Principal Remaining"
             value={formatGHS(repaymentRemaining)}
-            hint="Still owed on active/defaulted loans — principal plus interest, per each loan's running balance"
+            hint="Unpaid principal on active/defaulted loans; interest is excluded"
             tone="amber"
             icon={<Banknote size={17} />}
           />
