@@ -63,7 +63,7 @@ export interface AccountSummary {
   // Every actual company cash outflow, all time, excluding reversed txns.
   // A linked loan repayment withdrawal lowers the client's Savings balance,
   // but is an internal transfer into loan recovery, not cash leaving the
-  // business; it is excluded here and counted positively in loanRepayments.
+  // business; it is excluded here and counted positively as principal repaid.
   // recalculate_account()'s own balance formula treats withdrawal principal,
   // commission, and every type='fee' charge as separate account deductions.
   // Linked loan repayment debits remain visible on the client ledger, but are
@@ -92,9 +92,9 @@ export interface AccountSummary {
   // totalWithdrawals = withdrawalPrincipal + revenueWithdrawals, always.
   revenueWithdrawals: number;
   // Gross principal originally disbursed. Loan repayments below is the gross
-  // amount collected and is added back separately in Account Balance.
+  // principal repaid and is added back separately in Account Balance.
   loansDisbursed: number;
-  loanRepayments: number;
+  loanPrincipalRepayments: number;
   // Sum of `current_balance` (principal + interest still owed, per
   // record_loan_repayment()'s own running balance — see 0007_loan_rpcs.sql)
   // across every loan that's been disbursed but hasn't finished repaying:
@@ -122,7 +122,7 @@ export interface AccountSummary {
   susuFeesSwept: number;
   // ─────────────────────────────────────────────────────────────────────
   // Account Balance = Combined Account Total − External Withdrawals
-  //                    − Gross Loans Disbursed + Gross Loan Repayments
+  //                    − Gross Loans Disbursed + Principal Repaid
   //
   //   Combined Account Total is now purely gross Total Savings + Total
   //   Daily Susu (see that field's own comment) — no revenue mixed in.
@@ -141,12 +141,11 @@ export interface AccountSummary {
   //   request: unswept revenue deliberately does NOT count as cash on hand
   //   here — it forces revenue to actually be swept before it "counts."
   //
-  //   Loan Repayments are counted positively as collected. Their linked
-  //   Savings debits are excluded from external withdrawals because the funds
-  //   stay in the business; the client's Savings balance still falls in its
-  //   own ledger. Gross repayments include principal and interest. Interest
-  //   is also recognized as revenue in the revenue KPIs, but isn't added a
-  //   second time to Account Balance.
+  //   Only principal repaid is added back. Interest remains a revenue KPI
+  //   and is deliberately excluded from Account Balance. Linked repayment
+  //   Savings debits are excluded from external withdrawals because the
+  //   recovered funds stay in the business; the client's Savings balance
+  //   still falls in its own ledger.
   //
   //   No separate Expenditures term anymore: every expenditure is now a
   //   real withdrawal from the Consolidated Fund (see totalExpenditures'
@@ -188,8 +187,8 @@ function sum(rows: any[] | null, key: string) {
  *                            + Revenue Withdrawals (revenueWithdrawals) —
  *                            see those fields' own comments.
  *   Account Balance        = Combined Account Total − Total Withdrawals
- *                            − Gross Loans Disbursed + Gross Loan
- *                            Repayments — see AccountSummary.accountBalance.
+ *                            − Gross Loans Disbursed + Principal Repaid —
+ *                            see AccountSummary.accountBalance.
  *   Cash at Hand + Cash at Bank = Account Balance
  */
 export async function computeAccountSummary(
@@ -373,7 +372,7 @@ export async function computeAccountSummary(
   const combinedTotal = round2(totalSavings + totalSusu);
 
   const loansDisbursed = sum(loanPrincipalRows, "principal");
-  const loanRepayments = sum(repaymentRows, "amount");
+  const loanPrincipalRepayments = sum(repaymentRows, "principal_component");
   const repaymentRemaining = sum(outstandingLoanRows, "current_balance");
   // Exposed for reporting; NOT an input to accountBalance below — every
   // expenditure is now a real withdrawal from the PFS Consolidated Fund
@@ -387,7 +386,7 @@ export async function computeAccountSummary(
     combinedTotal
     - totalWithdrawals
     - loansDisbursed
-    + loanRepayments
+    + loanPrincipalRepayments
   );
 
   const rawCashAtBank = round2(
@@ -417,7 +416,7 @@ export async function computeAccountSummary(
     withdrawalPrincipal,
     revenueWithdrawals,
     loansDisbursed,
-    loanRepayments,
+    loanPrincipalRepayments,
     repaymentRemaining,
     totalExpenditures,
     susuFeesSwept,

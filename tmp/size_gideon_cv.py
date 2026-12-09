@@ -1,0 +1,12 @@
+from pathlib import Path
+p=Path(r'C:\Users\Grainy Palace\OneDrive\Desktop\pfs\tmp\build_gideon_cv.py')
+s=p.read_text(encoding='utf-8-sig')
+s=s.replace('normal.font.size=Pt(10.8)','normal.font.size=Pt(11.5)')
+s=s.replace('normal.paragraph_format.space_after=Pt(2.7)','normal.paragraph_format.space_after=Pt(3.0)')
+s=s.replace('fontSize=19,leading=21','fontSize=23,leading=25')
+s=s.replace('fontSize=8.5,leading=10','fontSize=9.4,leading=11')
+s=s.replace('fontSize=9.4,leading=11,textColor=colors.HexColor(\'#595959\')','fontSize=10,leading=11.6,textColor=colors.HexColor(\'#595959\')')
+s=s.replace('fontSize=9.8,leading=11.9','fontSize=10.6,leading=12.8')
+s=s.replace('fontSize=10,leading=11.5,textColor=colors.HexColor(GREEN_HEX)','fontSize=10.5,leading=12.3,textColor=colors.HexColor(GREEN_HEX)')
+s=s.replace('fontSize=10.2,leading=11.8,spaceBefore=2.5','fontSize=10.7,leading=12.5,spaceBefore=3')
+p.write_text(s,encoding='utf-8')

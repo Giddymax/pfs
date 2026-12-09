@@ -1,0 +1,5 @@
+p='tmp/quality-redesign/build_maize_postharvest_concept.py'
+s=open(p,encoding='utf-8').read()
+s=s.replace('No lender, loan capital beyond the requested pilot pool, buyer contract for maize, or future working-capital facility is currently represented as secured.','No loan capital beyond the requested pilot pool, maize buyer contract, or future working-capital facility is currently represented as secured.')
+s=s.replace('Our first step is to approach authorized finance providers operating in Eastern Region and select one based on transparent fees, ability to manage a small seasonal portfolio, and clear complaints and repayment procedures. No partner, maize buyer, farmer cohort or secure store is confirmed yet.','We intend to engage Agricultural Development Bank (ADB) as finance partner and agree its role, fees, and lending process in writing before enrollment. ADB is our intended partner, but no written agreement or loan terms are yet confirmed. No maize buyer, farmer cohort or secure store is confirmed yet.')
+open(p,'w',encoding='utf-8').write(s)

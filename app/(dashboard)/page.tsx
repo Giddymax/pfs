@@ -117,7 +117,7 @@ export default async function OverviewPage() {
     totalSavings, totalSusu, loanInterest, commission, susuFees, cardFees,
     totalSmsFees, processingFees, totalRevenue, revenueAvailable, combinedTotal, totalWithdrawals,
     withdrawalPrincipal, revenueWithdrawals, loansDisbursed,
-    loanRepayments, repaymentRemaining, accountBalance, cashAtBank, cashAtHand,
+    loanPrincipalRepayments, repaymentRemaining, accountBalance, cashAtBank, cashAtHand,
   } = summary;
 
   const recentLoans = loans ?? [];
@@ -293,9 +293,9 @@ export default async function OverviewPage() {
         )}
         {kpi.loan_repayments.visible && (
           <SummaryCard
-            label="Repayment Made"
-            value={formatGHS(loanRepayments)}
-            hint="Total installments collected — principal plus interest. Added back to Account Balance against Loans Disbursed."
+            label="Principal Repaid"
+            value={formatGHS(loanPrincipalRepayments)}
+            hint="Principal portions collected from repayments. This amount alone is added back to Account Balance."
             tone="lightgreen"
             icon={<ArrowDownLeft size={17} />}
           />
@@ -313,7 +313,7 @@ export default async function OverviewPage() {
           <SummaryCard
             label="Account Balance"
             value={formatGHS(accountBalance)}
-            hint={`Combined Account Total ${formatGHS(combinedTotal)} − External Withdrawals and Fees ${formatGHS(totalWithdrawals)} − Loans Disbursed ${formatGHS(loansDisbursed)} + Repayments Made ${formatGHS(loanRepayments)}`}
+            hint={`Combined Account Total ${formatGHS(combinedTotal)} − External Withdrawals and Fees ${formatGHS(totalWithdrawals)} − Loans Disbursed ${formatGHS(loansDisbursed)} + Principal Repaid ${formatGHS(loanPrincipalRepayments)}`}
             tone="purple"
             icon={<Wallet size={17} />}
           />
