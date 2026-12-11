@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { Card } from "@/components/ui";
+import { BulkSmsTool } from "@/components/bulk-sms-tool";
 import type { SmsSettings } from "@/lib/types";
 
 export function SettingsForm({
@@ -153,6 +154,8 @@ export function SettingsForm({
           </div>
         </div>
       </Card>
+
+      <BulkSmsTool smsEnabled={smsSettings.sms_enabled && smsSettings.sms_client_enabled} />
 
       <Card>
         <div className="border-b border-[#0033AA]/8 px-5 py-4">

@@ -17,7 +17,7 @@ const ARKESEL_ENDPOINT = "https://sms.arkesel.com/api/v2/sms/send";
  * roll back, or even surface as an error in, the financial action that
  * triggered it.
  */
-export async function sendSms({ to, message, event, recipientType, relatedClientId }: SendSmsParams): Promise<void> {
+export async function sendSms({ to, message, event, recipientType, relatedClientId }: SendSmsParams): Promise<"sent" | "failed"> {
   let status: "sent" | "failed" = "failed";
   let cost: number | null = null;
 
@@ -56,4 +56,6 @@ export async function sendSms({ to, message, event, recipientType, relatedClient
   } catch {
     // Logging failure must not surface either — swallow intentionally.
   }
+
+  return status;
 }
