@@ -58,7 +58,7 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  // Clean up susu data so cycle progress, dashboard, and reconciliation stay accurate
+  // Clean up susu data so cycle progress and the dashboard stay accurate.
   if (linkedPayment) {
     await admin
       .from("susu_payments")

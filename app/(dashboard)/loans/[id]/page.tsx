@@ -77,7 +77,7 @@ export default async function LoanDetailPage({
         description={`Issued to ${loan.client.full_name} on ${formatDate(loan.disbursement_date)}`}
         action={
           <div className="flex flex-wrap items-center gap-2.5">
-            {isAdmin && loan.status === "active" && (
+            {isAdmin && (loan.status === "active" || loan.status === "defaulted") && Number(loan.current_balance) > 0 && (
               <RecordRepaymentForm
                 loanId={loan.id}
                 suggestedAmount={Math.min(Number(loan.monthly_installment) + Number(loan.arrears ?? 0), Number(loan.current_balance))}

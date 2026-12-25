@@ -35,7 +35,6 @@ and Supabase (Postgres + Auth + Storage).
    | `supabase/migrations/0010_fixed_deposits.sql` | `fixed_deposits`, `fd_events` |
    | `supabase/migrations/0011_fd_rpcs.sql` | Fixed deposit RPCs |
    | `supabase/migrations/0012_sms_log_insert_policy.sql` | SMS log insert policy |
-   | `supabase/migrations/0013_reconciliation_view.sql` | `compute_reconciliation` RPC |
    | `supabase/migrations/0014_loan_overpayment.sql` | Overpayment auto-credit |
    | `supabase/migrations/0015_period_summary_rpc.sql` | `compute_period_summary` RPC |
    | `supabase/migrations/0016_bank.sql` | `bank_transactions` table |
@@ -128,7 +127,6 @@ In your Vercel project go to **Settings → Domains** and add your domain
 - **Loans** — flat-rate issuance, repayment recording, overpayment auto-credit to savings
 - **Bank ledger** — track cash at bank vs cash at hand (cash at bank + cash at hand = total funds)
 - **Period summary** — date-filtered financial summary with print support
-- **Master reconciliation** — full ledger reconciliation formula
 - **SMS notifications** — client and admin alerts via Arkesel (optional)
 - **Staff management** — create, edit, and deactivate staff accounts in-app
 - **Print** — registration cards, transaction histories, period summary — all with watermark

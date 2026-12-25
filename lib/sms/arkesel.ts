@@ -13,7 +13,7 @@ const ARKESEL_ENDPOINT = "https://sms.arkesel.com/api/v2/sms/send";
 
 /**
  * Sends an SMS via Arkesel and logs the attempt to `sms_log` (which feeds the
- * "SMS Charges" reconciliation line). Never throws — a failed send must not
+ * SMS cost reporting). Never throws — a failed send must not
  * roll back, or even surface as an error in, the financial action that
  * triggered it.
  */

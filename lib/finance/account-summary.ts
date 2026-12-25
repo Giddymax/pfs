@@ -12,7 +12,7 @@ export interface AccountSummary {
   totalSusu: number;
   // Revenue components (each already gated by revenueComponents before it's
   // folded into totalRevenue below). This is a P&L/income view — how much
-  // the company has earned — not a cash-reconciliation view.
+  // the company has earned.
   //
   // loanInterest is recognized as each repayment arrives. It sums the
   // stored interest_component allocations, so partial repayments contribute
