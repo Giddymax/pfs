@@ -19,10 +19,14 @@ export default async function OverviewPage() {
   if (profile?.role !== "admin" || profile.restricted_pages?.includes("overview")) redirect("/clients");
 
   const settings = await getSettings();
+  const savedComponents = settings.overview_kpi?.total_revenue?.components;
   const revenueComponents = {
-    interest: true, commission: true, susu_fees: true, card_fees: true,
-    sms_fees: true, processing_fees: true,
-    ...settings.overview_kpi?.total_revenue?.components,
+    interest: savedComponents?.interest ?? true,
+    commission: savedComponents?.commission ?? true,
+    susu_fees: savedComponents?.susu_fees ?? true,
+    card_fees: savedComponents?.card_fees ?? true,
+    sms_fees: savedComponents?.sms_fees ?? true,
+    processing_fees: savedComponents?.processing_fees ?? true,
   };
   const {
     totalSavings, combinedTotal, totalWithdrawals, withdrawalPrincipal,
