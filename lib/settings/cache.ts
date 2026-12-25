@@ -31,7 +31,6 @@ const DEFAULTS: Settings = {
   overview_kpi: {
     total_clients:   { visible: true },
     total_savings:   { visible: false, calc: "dep" },
-    total_susu:      { visible: false, calc: "dep" },
     combined_total:  { visible: true },
     total_revenue:   { visible: true, components: { interest: true, commission: true, susu_fees: true, card_fees: true, sms_fees: true, processing_fees: true } },
     revenue_available: { visible: true },

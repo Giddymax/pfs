@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { ShieldCheck, Users, PiggyBank, Coins, UserRound, Wallet } from "lucide-react";
+import { ShieldCheck, Users, PiggyBank, UserRound, Wallet } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getSettings } from "@/lib/settings/cache";
 import { Card, PageHeader } from "@/components/ui";
@@ -63,11 +63,10 @@ export default async function StaffPerformancePage({
 
   const totalClients  = staff.reduce((s, r) => s + Number(r.clients_registered), 0);
   const totalSavings  = round2(staff.reduce((s, r) => s + Number(r.savings_collected), 0));
-  const totalSusu     = round2(staff.reduce((s, r) => s + Number(r.susu_collected), 0));
   // Per-staff total = that staff member's own savings + susu collected —
   // computed per row, not looked up, so it can never drift from the two
   // columns it's built from.
-  const totalCollected = round2(totalSavings + totalSusu);
+  const totalCollected = round2(staff.reduce((s, r) => s + Number(r.savings_collected) + Number(r.susu_collected), 0));
 
   return (
     <div>
@@ -90,7 +89,6 @@ export default async function StaffPerformancePage({
               to={to}
               totalClients={totalClients}
               totalSavings={totalSavings}
-              totalSusu={totalSusu}
               totalCollected={totalCollected}
               printedBy={profile.full_name}
               companyPhone={settings.sms.company_tel ?? null}
@@ -127,13 +125,6 @@ export default async function StaffPerformancePage({
           icon={<PiggyBank size={18} />}
           color="text-[#EA580C]"
           bg="bg-[#EA580C]/[0.05] border-[#EA580C]/12"
-        />
-        <SummaryCard
-          label="Total susu collected"
-          value={formatGHS(totalSusu)}
-          icon={<Coins size={18} />}
-          color="text-[#0284C7]"
-          bg="bg-[#0284C7]/[0.05] border-[#0284C7]/12"
         />
         <SummaryCard
           label="Total collected"
@@ -265,9 +256,7 @@ export default async function StaffPerformancePage({
                     <td className="px-5 py-3 text-right text-[14px] font-bold tabular-nums text-[#EA580C]">
                       {formatGHS(totalSavings)}
                     </td>
-                    <td className="px-5 py-3 text-right text-[14px] font-bold tabular-nums text-[#0284C7]">
-                      {formatGHS(totalSusu)}
-                    </td>
+                    <td className="px-5 py-3" />
                     <td className="px-5 py-3 text-right text-[14px] font-bold tabular-nums text-[#15803D]">
                       {formatGHS(totalCollected)}
                     </td>

@@ -194,7 +194,6 @@ export interface KpiRevenueConfig extends KpiCardConfig {
 export interface OverviewKpiSettings {
   total_clients: KpiCardConfig;
   total_savings: KpiCardCalcConfig;
-  total_susu: KpiCardCalcConfig;
   combined_total: KpiCardConfig;
   total_revenue: KpiRevenueConfig;
   revenue_available: KpiCardConfig;

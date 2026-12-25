@@ -27,7 +27,6 @@ export function PrintDepositsReportButton({
   accountBalance,
   totalDeposits,
   savingsDeposits,
-  susuDeposits,
   printedBy,
   companyPhone,
 }: {
@@ -37,7 +36,6 @@ export function PrintDepositsReportButton({
   accountBalance: number;
   totalDeposits: number;
   savingsDeposits: number;
-  susuDeposits: number;
   printedBy?: string | null;
   companyPhone?: string | null;
 }) {
@@ -109,12 +107,10 @@ export function PrintDepositsReportButton({
                 DEPOSITS REPORT
               </p>
 
-              {/* KPI strip — mirrors the 4 stat cards shown on screen */}
-              <div className="mb-6 grid grid-cols-4 gap-3">
+              <div className="mb-6 grid grid-cols-3 gap-3">
                 <SummaryBox label="Account Balance" value={formatGHS(accountBalance)} color="#0033AA" />
                 <SummaryBox label="Total Deposits" value={formatGHS(totalDeposits)} color="#15803D" />
                 <SummaryBox label="Savings Deposits" value={formatGHS(savingsDeposits)} color="#EA580C" />
-                <SummaryBox label="Savings(Daily) Deposits" value={formatGHS(susuDeposits)} color="#0284C7" />
               </div>
 
               <div className="mb-5">

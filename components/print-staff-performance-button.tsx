@@ -24,7 +24,6 @@ export function PrintStaffPerformanceButton({
   to,
   totalClients,
   totalSavings,
-  totalSusu,
   totalCollected,
   printedBy,
   companyPhone,
@@ -34,7 +33,6 @@ export function PrintStaffPerformanceButton({
   to: string;
   totalClients: number;
   totalSavings: number;
-  totalSusu: number;
   totalCollected: number;
   printedBy?: string | null;
   companyPhone?: string | null;
@@ -111,11 +109,9 @@ export function PrintStaffPerformanceButton({
                 STAFF PERFORMANCE SUMMARY
               </p>
 
-              {/* KPI strip — mirrors the 4 summary cards shown on screen */}
-              <div className="mb-6 grid grid-cols-4 gap-3">
+              <div className="mb-6 grid grid-cols-3 gap-3">
                 <SummaryBox label="Total Clients Registered" value={String(totalClients)} color="#7C3AED" />
                 <SummaryBox label="Total Savings Collected" value={formatGHS(totalSavings)} color="#EA580C" />
-                <SummaryBox label="Total Susu Collected" value={formatGHS(totalSusu)} color="#0284C7" />
                 <SummaryBox label="Total Collected" value={formatGHS(totalCollected)} color="#15803D" />
               </div>
 
@@ -183,9 +179,7 @@ export function PrintStaffPerformanceButton({
                           <td className="px-4 py-2.5 text-right text-[12px] font-bold tabular-nums text-[#EA580C]">
                             {formatGHS(totalSavings)}
                           </td>
-                          <td className="px-4 py-2.5 text-right text-[12px] font-bold tabular-nums text-[#0284C7]">
-                            {formatGHS(totalSusu)}
-                          </td>
+                          <td className="px-4 py-2.5" />
                           <td className="px-4 py-2.5 text-right text-[13px] font-bold tabular-nums text-[#15803D]">
                             {formatGHS(totalCollected)}
                           </td>

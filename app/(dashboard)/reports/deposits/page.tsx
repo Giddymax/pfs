@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { Search, Wallet, ArrowDownToLine, PiggyBank, Coins } from "lucide-react";
+import { Search, Wallet, ArrowDownToLine, PiggyBank } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { SummaryControls } from "@/components/summary-controls";
 import { TransactionLogTable } from "@/components/transaction-log-table";
@@ -104,9 +104,6 @@ export default async function DepositsPage({
   const savingsDeposits = round2(
     activeDeposits.filter((t) => t.product_type === "savings").reduce((s, t) => s + t.amount, 0)
   );
-  const susuDeposits = round2(
-    activeDeposits.filter((t) => t.product_type === "susu").reduce((s, t) => s + t.amount, 0)
-  );
 
   const searchedDeposits = q
     ? allDeposits.filter((t) => {
@@ -142,7 +139,6 @@ export default async function DepositsPage({
               accountBalance={accountSummary.accountBalance}
               totalDeposits={totalDeposits}
               savingsDeposits={savingsDeposits}
-              susuDeposits={susuDeposits}
               printedBy={profile.full_name}
               companyPhone={settings.sms.company_tel ?? null}
             />
@@ -187,13 +183,6 @@ export default async function DepositsPage({
           value={formatGHS(savingsDeposits)}
           hint="Savings accounts only"
           icon={<PiggyBank size={16} />}
-        />
-        <StatCard
-          label="Savings(Daily) deposits"
-          value={formatGHS(susuDeposits)}
-          hint="Susu accounts only"
-          icon={<Coins size={16} />}
-          highlight
         />
       </div>
 

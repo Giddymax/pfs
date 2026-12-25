@@ -9,7 +9,6 @@ export interface AccountSummary {
   // Combined Account Total and Account Balance below for why staying gross
   // here matters.
   totalSavings: number;
-  totalSusu: number;
   // Revenue components (each already gated by revenueComponents before it's
   // folded into totalRevenue below). This is a P&L/income view — how much
   // the company has earned.
@@ -275,7 +274,6 @@ export async function computeAccountSummary(
   ]);
 
   const totalSavings = sum(savingsRows, "dep");
-  const totalSusu = sum(susuRows, "dep");
   // External withdrawal principal — cash that actually left the business,
   // across savings and susu withdrawals. Linked loan repayment debits are
   // excluded because those funds remain with the business as loan recovery.
@@ -359,11 +357,9 @@ export async function computeAccountSummary(
   const revenueAvailable = round2(totalRevenue - fundDeposited);
 
   // Combined Account Total — see the AccountSummary field's own comment.
-  // totalSavings/totalSusu are the GROSS lifetime-deposit figures (not the
-  // net accounts.balance) — required for Account Balance below to net out
-  // correctly against Total Withdrawals without double-subtracting.
+  // Combined gross deposits are needed to net out withdrawals in Account Balance.
   // Deliberately excludes totalRevenue now — see that field's comment.
-  const combinedTotal = round2(totalSavings + totalSusu);
+  const combinedTotal = round2(totalSavings + sum(susuRows, "dep"));
 
   const loansDisbursed = sum(loanPrincipalRows, "principal");
   const loanPrincipalRepayments = sum(repaymentRows, "principal_component");
@@ -403,7 +399,6 @@ export async function computeAccountSummary(
 
   return {
     totalSavings,
-    totalSusu,
     loanInterest,
     commission,
     susuFees,
