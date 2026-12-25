@@ -1,4 +1,4 @@
-var CACHE_VERSION = "pfs-v1";
+var CACHE_VERSION = "pfs-v2";
 
 var PRECACHE_URLS = [
   "/images/logo-mark.png",
@@ -65,21 +65,12 @@ self.addEventListener("fetch", function (e) {
     return;
   }
 
-  // Network-first for HTML pages
+  // Always load current pages from the network. Do not save dashboard HTML,
+  // since an offline fallback could otherwise display an older Overview.
   if (e.request.mode === "navigate") {
     e.respondWith(
-      fetch(e.request).then(function (response) {
-        if (response.ok) {
-          var clone = response.clone();
-          caches.open(CACHE_VERSION).then(function (cache) {
-            cache.put(e.request, clone);
-          });
-        }
-        return response;
-      }).catch(function () {
-        return caches.match(e.request).then(function (cached) {
-          return cached || caches.match("/offline.html");
-        });
+      fetch(e.request, { cache: "no-store" }).catch(function () {
+        return caches.match("/offline.html");
       })
     );
     return;
