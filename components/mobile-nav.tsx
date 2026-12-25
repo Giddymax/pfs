@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/logo";
 import type { Profile } from "@/lib/types";
@@ -14,10 +13,6 @@ export function MobileNav({
   onMenuToggle: () => void;
   sidebarOpen: boolean;
 }) {
-  // Mirrors the sidebar's brand-lockup swap (components/sidebar.tsx) so the
-  // top bar reads as the same app the drawer opens into — see
-  // telecom-mini-app-brief.md §3.
-  const inTelecom = usePathname().startsWith("/telecom");
 
   return (
     <div className="mobile-nav-bar lg:hidden">
@@ -25,7 +20,7 @@ export function MobileNav({
         <div className="flex items-center gap-2.5">
           <Logo size={32} />
           <p className="text-[12px] font-bold tracking-[0.16em] text-[#1D3461]">
-            {inTelecom ? "TELECOM" : "PRIME FINANCIAL"}
+            PRIME FINANCIAL
           </p>
         </div>
         <button

@@ -121,8 +121,7 @@ body {
   #pfs-print-card,
   #pfs-print-sheet,
   #pfs-summary-sheet,
-  #pfs-print-finance,
-  #pfs-telecom-print {
+  #pfs-print-finance {
     position: static !important;
     width: 100% !important;
     max-width: none !important;
@@ -140,8 +139,7 @@ body {
   /* Scale tables to fit paper width */
   #pfs-print-sheet table,
   #pfs-summary-sheet table,
-  #pfs-print-finance table,
-  #pfs-telecom-print table {
+  #pfs-print-finance table {
     width: 100% !important;
     min-width: 0 !important;
     table-layout: fixed;
@@ -154,9 +152,7 @@ body {
   #pfs-summary-sheet th,
   #pfs-summary-sheet td,
   #pfs-print-finance th,
-  #pfs-print-finance td,
-  #pfs-telecom-print th,
-  #pfs-telecom-print td {
+  #pfs-print-finance td {
     padding: 3px 4px !important;
     white-space: normal !important;
   }
@@ -165,8 +161,7 @@ body {
   #pfs-print-sheet .grid,
   #pfs-print-card .grid,
   #pfs-summary-sheet .grid,
-  #pfs-print-finance .grid,
-  #pfs-telecom-print .grid {
+  #pfs-print-finance .grid {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
   }
@@ -211,14 +206,6 @@ body {
 
 .sidebar-aurora {
   background-color: #177245;
-}
-
-/* Telecom's own sidebar skin — deep blue, not PFS's green/navy. Text/icons in
-   the Telecom nav (components/sidebar.tsx) are bold white, since this
-   background is dark enough for white to read clearly — see
-   telecom-mini-app-brief.md §4. */
-.sidebar-telecom {
-  background-color: #1E3A8A;
 }
 
 .animate-fade-up {
