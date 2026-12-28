@@ -124,6 +124,7 @@ export function SummaryControls({
 
       {/* Custom date inputs */}
       {showCustom && (
+        <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="date"
@@ -149,6 +150,10 @@ export function SummaryControls({
           >
             Apply
           </button>
+        </div>
+        <p className="text-[12px] text-[#0A2240]/55">
+          Apply the dates to update the report and its Excel export.
+        </p>
         </div>
       )}
     </div>
