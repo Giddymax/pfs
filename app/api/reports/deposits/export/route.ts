@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 
 interface PeriodTransaction {
   id: string;
@@ -53,7 +54,15 @@ export async function GET(request: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const { data, error } = await supabase.rpc("list_period_transactions", { p_from: from, p_to: to });
+  const { data, error } = await fetchAllPages<PeriodTransaction>((start, end) =>
+    supabase.rpc("list_period_transactions", { p_from: from, p_to: to })
+      .eq("type", "deposit")
+      .is("reversed_at", null)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, end)
+      .returns<PeriodTransaction[]>()
+  );
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   // Reversed transactions were undone — an external accounting export should
