@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 
 interface BankTxn {
   id: string;
@@ -16,11 +17,16 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const { data: txns } = await supabase
-    .from("bank_transactions")
-    .select("*, recorder:recorded_by(full_name)")
-    .order("created_at", { ascending: false })
-    .returns<BankTxn[]>();
+  const { data: txns, error } = await fetchAllPages<BankTxn>(async (start, end) => {
+    const result = await supabase
+      .from("bank_transactions")
+      .select("*, recorder:recorded_by(full_name)")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, end);
+    return { data: result.data as unknown as BankTxn[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const rows = (txns ?? []).map((t) => {
     const dt = new Date(t.created_at);

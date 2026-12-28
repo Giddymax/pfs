@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 
 interface RepaymentExportRow {
   id: string;
@@ -17,26 +18,21 @@ interface RepaymentExportRow {
   } | null;
 }
 
-const PAGE_SIZE = 1000;
-
 export async function GET() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const repayments: RepaymentExportRow[] = [];
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const { data, error } = await supabase
+  const { data: repayments, error } = await fetchAllPages<RepaymentExportRow>(async (start, end) => {
+    const result = await supabase
       .from("loan_repayments")
       .select("id, amount, payment_date, created_at, principal_component, interest_component, method, notes, loan:loans!inner(loan_code, client:clients(full_name, client_code))")
       .order("created_at", { ascending: false })
-      .range(offset, offset + PAGE_SIZE - 1)
-      .returns<RepaymentExportRow[]>();
-
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    repayments.push(...(data ?? []));
-    if (!data || data.length < PAGE_SIZE) break;
-  }
+      .order("id", { ascending: false })
+      .range(start, end);
+    return { data: result.data as unknown as RepaymentExportRow[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const rows = repayments.map((repayment) => {
     const timestamp = new Date(repayment.created_at);

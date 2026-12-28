@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 import type { Client, Loan } from "@/lib/types";
 
 export async function GET() {
@@ -8,11 +9,17 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const { data: loans } = await supabase
-    .from("loans")
-    .select("*, client:clients(full_name, phone, client_code)")
-    .order("created_at", { ascending: false })
-    .returns<(Loan & { client: Pick<Client, "full_name" | "phone" | "client_code"> | null })[]>();
+  type LoanExport = Loan & { client: Pick<Client, "full_name" | "phone" | "client_code"> | null };
+  const { data: loans, error } = await fetchAllPages<LoanExport>(async (start, end) => {
+    const result = await supabase
+      .from("loans")
+      .select("*, client:clients(full_name, phone, client_code)")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, end);
+    return { data: result.data as unknown as LoanExport[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const rows = (loans ?? []).map((l) => ({
     "Loan Code": l.loan_code,

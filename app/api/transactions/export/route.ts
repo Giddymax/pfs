@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 
 interface TxnRow {
   created_at: string;
@@ -24,15 +25,16 @@ export async function GET(request: Request) {
 
   // Reversed transactions were undone — an external accounting export should
   // never include them, only the settled record.
-  let query = supabase
-    .from("transactions")
-    .select("*, account:accounts(account_number, product_type), client:clients(full_name, client_code), recorder:recorded_by(full_name)")
-    .is("reversed_at", null)
-    .order("created_at", { ascending: false });
-
-  if (accountId) query = query.eq("account_id", accountId);
-
-  const { data: txns } = await query.returns<TxnRow[]>();
+  const { data: txns, error } = await fetchAllPages<TxnRow>(async (start, end) => {
+    let query = supabase.from("transactions")
+      .select("*, account:accounts(account_number, product_type), client:clients(full_name, client_code), recorder:recorded_by(full_name)")
+      .is("reversed_at", null);
+    if (accountId) query = query.eq("account_id", accountId);
+    const result = await query.order("created_at", { ascending: false })
+      .order("id", { ascending: false }).range(start, end);
+    return { data: result.data as unknown as TxnRow[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const rows = (txns ?? []).map((t) => {
     const dt = new Date(t.created_at);

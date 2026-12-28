@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 import type { Profile } from "@/lib/types";
 
 export async function GET() {
@@ -11,11 +12,16 @@ export async function GET() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single<{ role: string }>();
   if (!profile || profile.role !== "admin") return NextResponse.json({ error: "Not authorised" }, { status: 403 });
 
-  const { data: staff } = await supabase
-    .from("profiles")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .returns<Profile[]>();
+  const { data: staff, error } = await fetchAllPages<Profile>(async (start, end) => {
+    const result = await supabase
+      .from("profiles")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, end);
+    return { data: result.data as unknown as Profile[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const rows = (staff ?? []).map((s) => ({
     "Full Name": s.full_name,

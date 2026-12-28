@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxMultiSheetResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 
 interface Expenditure {
   id: string;
@@ -19,11 +20,16 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const { data: expenditures } = await supabase
-    .from("expenditures")
-    .select("*, recorder:recorded_by(full_name)")
-    .order("date", { ascending: false })
-    .returns<Expenditure[]>();
+  const { data: expenditures, error } = await fetchAllPages<Expenditure>(async (start, end) => {
+    const result = await supabase
+      .from("expenditures")
+      .select("*, recorder:recorded_by(full_name)")
+      .order("date", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, end);
+    return { data: result.data as unknown as Expenditure[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const expenditureRows = (expenditures ?? []).map((e) => ({
     "Title": e.title,

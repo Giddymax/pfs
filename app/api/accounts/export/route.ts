@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 import type { Account, Client, ProductType } from "@/lib/types";
 
 const PRODUCT_LABEL: Record<ProductType, string> = {
@@ -19,12 +20,17 @@ export async function GET(request: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const { data: accounts } = await supabase
-    .from("accounts")
-    .select("*, client:clients(*)")
-    .eq("product_type", product)
-    .order("created_at", { ascending: false })
-    .returns<(Account & { client: Client | null })[]>();
+  const { data: accounts, error } = await fetchAllPages<Account & { client: Client | null }>(async (start, end) => {
+    const result = await supabase
+      .from("accounts")
+      .select("*, client:clients(*)")
+      .eq("product_type", product)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(start, end);
+    return { data: result.data as unknown as (Account & { client: Client | null })[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   const rows = (accounts ?? []).map((a) => ({
     "Client Name": a.client?.full_name ?? "",

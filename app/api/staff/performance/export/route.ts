@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { xlsxResponse } from "@/lib/export/xlsx";
+import { fetchAllPages } from "@/lib/export/paginate";
 
 interface StaffPerformanceRow {
   staff_id: string;
@@ -25,8 +26,15 @@ export async function GET(request: Request) {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single<{ role: string }>();
   if (!profile || profile.role !== "admin") return NextResponse.json({ error: "Not authorised" }, { status: 403 });
 
-  const { data } = await supabase.rpc("staff_performance", { p_from: from, p_to: to });
-  const staff = (data ?? []) as StaffPerformanceRow[];
+  if (!from || !to) return NextResponse.json({ error: "from and to are required" }, { status: 400 });
+  const { data, error } = await fetchAllPages<StaffPerformanceRow>(async (start, end) => {
+    const result = await supabase.rpc("staff_performance", { p_from: from, p_to: to })
+      .order("staff_id", { ascending: true })
+      .range(start, end);
+    return { data: result.data as unknown as StaffPerformanceRow[] | null, error: result.error };
+  });
+  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  const staff = data;
 
   const rows = staff.map((s) => ({
     "Full Name": s.full_name,
